@@ -1,0 +1,90 @@
+# Defaults are set up for local development against docker-compose.yml.
+# Everything can be overridden with environment variables (see README).
+
+spring:
+  application:
+    name: documind-cloud
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5435/documind?reWriteBatchedInserts=true
+    username: documind
+    # Local Docker database only. In the cloud SPRING_DATASOURCE_PASSWORD comes from Secret Manager.
+    password: DocuMindDev_2026_Strong
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  flyway:
+    # Lets the first migration adopt a database created by the earlier prototype.
+    baseline-on-migrate: true
+    baseline-version: 0
+    placeholders:
+      embedding_dimensions: ${documind.ai.embedding-dimensions}
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_SIZE:25MB}
+      max-request-size: ${MAX_UPLOAD_SIZE:25MB}
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json,text/html,text/css,application/javascript,image/svg+xml
+  tomcat:
+    # Read the rest of an oversized upload so the client actually sees the 413 response.
+    max-swallow-size: 64MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR
+
+documind:
+  ai:
+    # vertex | gemini-api | fake
+    provider: ${DOCUMIND_AI_PROVIDER:vertex}
+    project: ${GOOGLE_CLOUD_PROJECT:}
+    embedding-location: ${EMBEDDING_LOCATION:${GOOGLE_CLOUD_LOCATION:us-central1}}
+    # Gemini 3.x models are served from the global endpoint on Vertex AI.
+    chat-location: ${GEMINI_LOCATION:global}
+    api-key: ${GEMINI_API_KEY:}
+    embedding-model: ${EMBEDDING_MODEL:gemini-embedding-001}
+    # pgvector's HNSW index supports up to 2000 dimensions; 1536 loses almost nothing versus 3072.
+    embedding-dimensions: ${EMBEDDING_DIMENSIONS:1536}
+    chat-model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    # Leave empty to use the model's defaults.
+    temperature: ${GEMINI_TEMPERATURE:}
+    thinking-level: ${GEMINI_THINKING_LEVEL:}
+    max-attempts: 5
+    request-timeout: 60s
+    embedding-concurrency: ${EMBEDDING_CONCURRENCY:4}
+  ingestion:
+    chunk-size: 1200
+    chunk-overlap: 200
+    max-pages: 500
+    max-chunks: 3000
+  retrieval:
+    default-top-k: 5
+    max-top-k: 10
+  security:
+    # When set, API calls must send it in the X-API-Key header.
+    api-key: ${DOCUMIND_API_KEY:}
+  cors:
+    # Only needed if the UI is hosted on another origin. The Vite dev server proxies /api instead.
+    allowed-origins: ${DOCUMIND_CORS_ORIGINS:}

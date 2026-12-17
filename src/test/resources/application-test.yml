@@ -1,0 +1,8 @@
+documind:
+  ai:
+    provider: fake
+    embedding-concurrency: 2
+  security:
+    api-key: ""
+  cors:
+    allowed-origins: http://localhost:5173

@@ -1,0 +1,51 @@
+# Local development stack.
+#
+#   docker compose up -d                 database only (run the backend from Maven or your IDE)
+#   docker compose --profile app up -d   database and the packaged app at http://localhost:8080
+#
+# Keep the service, container and volume names unchanged: they hold your existing data.
+# Never run `docker compose down -v` unless you mean to delete the database.
+
+# Pinned so the database volume stays the same whatever the folder is called.
+name: documind-cloud
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: documind-postgres
+    environment:
+      POSTGRES_DB: documind
+      POSTGRES_USER: documind
+      POSTGRES_PASSWORD: DocuMindDev_2026_Strong
+    ports:
+      # Bound to localhost so the dev database isn't reachable from your network.
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - documind_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U documind -d documind"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/documind?reWriteBatchedInserts=true
+      DOCUMIND_AI_PROVIDER: ${DOCUMIND_AI_PROVIDER:-vertex}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /gcloud/application_default_credentials.json
+    volumes:
+      # Your Application Default Credentials. On Windows set GCLOUD_CONFIG_DIR=%APPDATA%/gcloud in .env.
+      - ${GCLOUD_CONFIG_DIR:-~/.config/gcloud}:/gcloud:ro
+
+volumes:
+  documind_pgdata:

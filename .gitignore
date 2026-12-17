@@ -1,0 +1,25 @@
+# Build output
+target/
+frontend/node_modules/
+frontend/dist/
+src/main/resources/static/
+
+# Local configuration and logs
+.env
+*.log
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Additional security
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+
+# Local PDF documents
+pdfs/

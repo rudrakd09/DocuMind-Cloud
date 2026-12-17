@@ -1,0 +1,13 @@
+# Maintain consistent line endings
+* text=auto eol=lf
+
+# Linux deployment scripts
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# Binary files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.jar binary

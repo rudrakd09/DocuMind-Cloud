@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+target
+frontend/node_modules
+frontend/dist
+src/main/resources/static
+pdfs
+*.log
+.env
+.env.*
